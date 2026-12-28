@@ -188,21 +188,33 @@ function rotateGray(pixels,w,h){const out=new Uint8Array(pixels.length);for(let 
 let classifier;
 function detectGray(pixels,w,h){
   if(!classifier){const binary=atob(MODEL);classifier=pico.unpack_cascade(Int8Array.from(binary,c=>c.charCodeAt(0)))}
-  return pico.cluster_detections(pico.run_cascade({pixels,ncols:w,nrows:h,ldim:w},classifier,{shiftfactor:.12,minsize:28,maxsize:Math.min(w,h)*.95,scalefactor:1.12}),.2);
+  return pico.cluster_detections(pico.run_cascade({pixels,ncols:w,nrows:h,ldim:w},classifier,{shiftfactor:.075,minsize:28,maxsize:Math.min(w,h)*.95,scalefactor:1.12}),.2);
+}
+function confirmOrientations(choices){
+  const certain=choices.filter(choice=>choice.certain);
+  if(certain.length<2||certain.some(choice=>choice.turns!==certain[0].turns))return {turns:0,certain:false};
+  return {...certain[0],confirmed:true};
 }
 async function detectOrientation(source,cancelled=()=>false){
-  let w=source.width,h=source.height;const scale=Math.min(1,420/Math.max(w,h));w=Math.max(1,Math.round(w*scale));h=Math.max(1,Math.round(h*scale));
-  const sample=document.createElement('canvas');sample.width=w;sample.height=h;
-  const ctx=sample.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('Mémoire insuffisante');
-  let rgba;try{ctx.drawImage(source,0,0,w,h);rgba=ctx.getImageData(0,0,w,h).data}finally{sample.width=sample.height=1}
-  let pixels=new Uint8Array(w*h);for(let i=0;i<pixels.length;i++)pixels[i]=(2*rgba[i*4]+7*rgba[i*4+1]+rgba[i*4+2])/10;rgba=null;
-  const results=[];
-  for(let turn=0;turn<4;turn++){
-    await new Promise(resolve=>setTimeout(resolve,0));if(cancelled())return null;
-    results.push(detectGray(pixels,w,h));pixels=rotateGray(pixels,w,h);[w,h]=[h,w];
+  const choices=[];
+  // Two independent image sizes must agree. Keep the score thresholds unchanged.
+  for(const maxSide of [480,360,420]){
+    const scale=Math.min(1,maxSide/Math.max(source.width,source.height));let w=Math.max(1,Math.round(source.width*scale)),h=Math.max(1,Math.round(source.height*scale));
+    const sample=document.createElement('canvas');sample.width=w;sample.height=h;
+    const ctx=sample.getContext('2d',{willReadFrequently:true});if(!ctx)throw Error('Mémoire insuffisante');
+    let rgba;try{ctx.drawImage(source,0,0,w,h);rgba=ctx.getImageData(0,0,w,h).data}finally{sample.width=sample.height=1}
+    let pixels=new Uint8Array(w*h);for(let i=0;i<pixels.length;i++)pixels[i]=(2*rgba[i*4]+7*rgba[i*4+1]+rgba[i*4+2])/10;rgba=null;
+    const results=[];
+    for(let turn=0;turn<4;turn++){
+      await new Promise(resolve=>setTimeout(resolve,0));if(cancelled())return null;
+      results.push(detectGray(pixels,w,h));pixels=rotateGray(pixels,w,h);[w,h]=[h,w];
+    }
+    choices.push(chooseOrientation(results));
+    const certain=choices.filter(choice=>choice.certain);
+    if(certain.length>=2)return confirmOrientations(choices);
   }
-  return chooseOrientation(results);
+  return confirmOrientations(choices);
 }
-return Object.freeze({detectOrientation,chooseOrientation,rotateGray,detectGray});
+return Object.freeze({detectOrientation,chooseOrientation,confirmOrientations,rotateGray,detectGray});
 
 })();

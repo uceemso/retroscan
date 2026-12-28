@@ -10,3 +10,5 @@ let p=Uint8Array.from([1,2,3,4,5,6]),w=3,h=2;for(let i=0;i<4;i++){p=api.rotateGr
 const blank=new Uint8Array(280*420).fill(128);assert.equal(api.detectGray(blank,280,420).length,0);
 if(process.argv[2]){let pixels=new Uint8Array(fs.readFileSync(process.argv[2]));w=280;h=420;const results=[];for(let i=0;i<4;i++){results.push(api.detectGray(pixels,w,h));pixels=api.rotateGray(pixels,w,h);[w,h]=[h,w]}const result=api.chooseOrientation(results);assert.equal(result.certain,true);assert.equal(result.turns,3);console.log('PASS: local private sample detected clockwise 270°, no sample embedded in repository')}
 console.log('PASS: confident, ambiguous, low-score and no-face choices; all four rotations; real model on blank input');
+
+assert.equal(api.confirmOrientations([{certain:true,turns:3},{certain:true,turns:3}]).turns,3);assert.equal(api.confirmOrientations([{certain:true,turns:3},{certain:false,turns:0}]).certain,false);assert.equal(api.confirmOrientations([{certain:true,turns:3},{certain:true,turns:1}]).certain,false);console.log('PASS: two-size confirmation, single-size rejection, conflicting-size rejection');
