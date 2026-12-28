@@ -1,6 +1,6 @@
-# RétroScan 0.3
+# RétroScan 0.4
 
-Application personnelle gratuite de numérisation des tirages photographiques. Traitement intégral dans le navigateur, sans compte, sans dépendance externe et sans serveur de traitement.
+Application personnelle gratuite de numérisation des tirages photographiques. Traitement intégral dans le navigateur, sans compte, sans service externe et sans serveur de traitement.
 
 **Application : https://uceemso.github.io/retroscan/**
 
@@ -17,14 +17,14 @@ Application personnelle gratuite de numérisation des tirages photographiques. T
 - Prendre une photo ou importer depuis Photos. La résolution réellement reçue est affichée.
 - Vérifier les quatre coins détectés et les déplacer si nécessaire. Choisir le format du tirage ou laisser Automatique.
 - Appuyer sur « Valider le cadre », puis ajuster les couleurs si nécessaire. Les réglages sont neutres par défaut.
-- Choisir une résolution et le format JPEG 98 % ou PNG. Appuyer sur « Enregistrer / partager », puis sur « Partager le fichier prêt » et « Enregistrer l’image » si iOS le propose. Le lien « Enregistrer le fichier » permet aussi de télécharger le résultat.
+- Choisir une résolution et le format JPEG 98 % ou PNG. Appuyer sur « Préparer le fichier », puis sur « Enregistrer dans Photos… » et « Enregistrer l’image » si iOS le propose. Le lien « Enregistrer le fichier » permet aussi de télécharger le résultat.
 - « Original » prépare le fichier source sans réencodage.
 
 ## Confidentialité
 
 Aucune photographie n’est envoyée par l’application. Les images sont décodées depuis un fichier local et les résultats sont créés dans des canvas puis proposés via des URL `blob:` ou la feuille de partage du système. Aucun formulaire d’envoi, API distante, outil de suivi, police distante ou bibliothèque externe n’est utilisé.
 
-Une politique de sécurité bloque les connexions réseau depuis la page (`connect-src 'none'`) ainsi que les soumissions de formulaire. Le service worker télécharge et conserve uniquement les six ressources statiques nécessaires à l’application. Il ne stocke aucune photo. Seuls les réglages couleur peuvent être conservés dans le stockage local, sur demande.
+Une politique de sécurité bloque les connexions réseau depuis la page (`connect-src 'none'`) ainsi que les soumissions de formulaire. Le service worker télécharge et conserve uniquement les huit ressources statiques nécessaires à l’application. Il ne stocke aucune photo. Seuls les réglages couleur peuvent être conservés dans le stockage local, sur demande.
 
 GitHub reçoit les requêtes habituelles de chargement du site, sans les images choisies. Si l’utilisateur choisit une destination dans la feuille de partage iOS, ce partage est sous son contrôle. La synchronisation iCloud des Photos ou Fichiers relève également des réglages de l’iPhone.
 
@@ -44,7 +44,7 @@ Tests réussis dans Chrome cloud sur la version déployée :
 - Export PNG plein cadre de 4032 × 3024 pixels, soit 12,2 Mpx.
 - Rotation à 90°, dimensions portrait et orientation des couleurs.
 - Original sans réencodage.
-- Absence de ressource externe pendant le traitement, présence de la politique réseau et cache contenant uniquement les six ressources de l’application.
+- Absence de ressource externe pendant le traitement, présence de la politique réseau et cache contenant uniquement les huit ressources de l’application.
 - Aucune erreur JavaScript.
 
 Le navigateur cloud n’expose pas WebGL : les exports ont exercé le mode de secours CPU. Le rendu GPU, la caméra, l’installation et la feuille de partage sur un iPhone réel restent à vérifier sur l’appareil.
@@ -72,3 +72,15 @@ Après toute modification des fichiers de l’application, incrémenter le nom d
 La zone photo autorise le défilement vertical. Seules les poignées capturent le glissement pour ajuster les coins. Le bouton « Valider le cadre » est disponible au-dessus de la photo et dans une barre fixe en bas de l’écran. Après validation, cette barre propose « Enregistrer la photo ».
 
 La détection des quatre coins se lance à chaque import. La recherche de bords droits complète la segmentation couleur sur les fonds éclairés de manière inégale. Les points restent modifiables. Des cas synthétiques portrait, paysage et avec un éclairage en dégradé et des lignes internes ont été vérifiés à moins de 3 pixels des coins attendus sur les images de test réduites.
+
+## Version 0.4 : orientation locale et enregistrement simplifié
+
+Après validation du cadre, la rotation automatique analyse une copie réduite à 420 pixels de côté maximum dans les quatre sens. Le détecteur pico.js et son modèle facefinder sont inclus dans `face-detector.js`, téléchargé avec l’application et conservé dans le cache hors ligne. Aucune API de détection distante, télémétrie, identité, empreinte faciale ou photo n’est envoyée ou conservée par ce détecteur.
+
+La rotation n’est appliquée que si un sens obtient un score suffisamment fort et une avance suffisante sur les trois autres. Les scores du modèle ne sont pas des probabilités. Les profils, visages masqués et bébés allongés peuvent donner un résultat incertain ou incorrect. « Tourner ↻ 90° », « Annuler la rotation auto » et la case de désactivation permettent de garder la main. Le fichier original n’est pas modifié. La rotation finale est intégrée à la transformation haute résolution, sans agrandir ou réduire l’original.
+
+Le fichier est préparé automatiquement après le recadrage et après les changements de réglages. Le bouton fixe propose ensuite « Enregistrer dans Photos… » si le partage de fichiers est disponible. La feuille iOS s’ouvre et l’utilisateur doit choisir « Enregistrer l’image ». Une webapp ne peut pas choisir directement la photothèque à la place de l’utilisateur. Le téléchargement dans Fichiers reste disponible. L’application n’annonce pas qu’une photo a été enregistrée quand elle a simplement ouvert la feuille de partage.
+
+Bibliothèques et modèle open source sous licence MIT, attribution et révisions exactes dans `THIRD_PARTY_NOTICES.txt`. Le script et le modèle sont hébergés dans ce dépôt : aucune ressource externe ne sera appelée à l’exécution.
+
+Tests : `node orientation.test.cjs` vérifie les quatre rotations, les cas confiant, ambigu, faible et sans visage, ainsi que l’exécution du modèle sur une image uniforme. Un échantillon privé local a aussi permis de vérifier une rotation de 270° ; cet échantillon n’est pas inclus dans le dépôt. La page selftest vérifie également les dimensions et les couleurs de l’export après rotation, le comportement sans visage et la préparation automatique du fichier.
