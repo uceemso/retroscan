@@ -1,4 +1,4 @@
-# RétroScan 0.4.1
+# RétroScan 0.4.2
 
 Application personnelle gratuite de numérisation des tirages photographiques. Traitement intégral dans le navigateur, sans compte, sans service externe et sans serveur de traitement.
 
@@ -17,7 +17,7 @@ Application personnelle gratuite de numérisation des tirages photographiques. T
 - Prendre une photo ou importer depuis Photos. La résolution réellement reçue est affichée.
 - Vérifier les quatre coins détectés et les déplacer si nécessaire. Choisir le format du tirage ou laisser Automatique.
 - Appuyer sur « Valider le cadre », puis ajuster les couleurs si nécessaire. Les réglages sont neutres par défaut.
-- Choisir une résolution et le format JPEG 98 % ou PNG. Appuyer sur « Préparer le fichier », puis sur « Enregistrer dans Photos… » et « Enregistrer l’image » si iOS le propose. Le lien « Enregistrer le fichier » permet aussi de télécharger le résultat.
+- Choisir une résolution et le format JPEG 98 % ou PNG. Appuyer sur « Préparer le fichier », puis sur « Enregistrer dans Photos… » et « Enregistrer l’image » si iOS le propose. Le bouton fixe en bas de l’écran est l’unique bouton d’enregistrement.
 - « Original » prépare le fichier source sans réencodage.
 
 ## Confidentialité
@@ -79,7 +79,7 @@ Après validation du cadre, la rotation automatique analyse des copies réduites
 
 La rotation n’est appliquée que si un sens obtient un score suffisamment fort et une avance suffisante sur les trois autres. Les scores du modèle ne sont pas des probabilités. Les profils, visages masqués et bébés allongés peuvent donner un résultat incertain ou incorrect. « Tourner ↻ 90° », « Annuler la rotation auto » et la case de désactivation permettent de garder la main. Le fichier original n’est pas modifié. La rotation finale est intégrée à la transformation haute résolution, sans agrandir ou réduire l’original.
 
-Le fichier est préparé automatiquement après le recadrage et après les changements de réglages. Le bouton fixe propose ensuite « Enregistrer dans Photos… » si le partage de fichiers est disponible. La feuille iOS s’ouvre et l’utilisateur doit choisir « Enregistrer l’image ». Une webapp ne peut pas choisir directement la photothèque à la place de l’utilisateur. Le téléchargement dans Fichiers reste disponible. L’application n’annonce pas qu’une photo a été enregistrée quand elle a simplement ouvert la feuille de partage.
+Le fichier est préparé automatiquement après le recadrage et après les changements de réglages. Le bouton fixe propose ensuite « Enregistrer dans Photos… » si le partage de fichiers est disponible. La feuille iOS s’ouvre et l’utilisateur doit choisir « Enregistrer l’image ». Une webapp ne peut pas choisir directement la photothèque à la place de l’utilisateur. Sur les navigateurs sans partage de fichiers, ce même bouton télécharge l’image. L’application n’annonce pas qu’une photo a été enregistrée quand elle a simplement ouvert la feuille de partage.
 
 Bibliothèques et modèle open source sous licence MIT, attribution et révisions exactes dans `THIRD_PARTY_NOTICES.txt`. Le script et le modèle sont hébergés dans ce dépôt : aucune ressource externe ne sera appelée à l’exécution.
 
@@ -88,3 +88,4 @@ Tests : `node orientation.test.cjs` vérifie les quatre rotations, les cas confi
 ## Version 0.4.1 : confirmation du sens
 
 La recherche balaie plus finement les positions de visage et exige une confirmation dans deux tailles d’analyse distinctes avant de tourner l’image. Les seuils de score restent inchangés. Un désaccord entre les tailles conserve l’orientation actuelle. Une troisième taille est essayée si nécessaire.
+

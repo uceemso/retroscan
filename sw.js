@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='retroscan-v4.1';
+const CACHE='retroscan-v4.2';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./face-detector.js','./THIRD_PARTY_NOTICES.txt'];
 self.addEventListener('install',event=>event.waitUntil(
   caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())
@@ -20,3 +20,4 @@ self.addEventListener('fetch',event=>{
     }
   }));
 });
+
