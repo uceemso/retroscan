@@ -24,10 +24,12 @@ if not args.check:
     html = (ROOT / 'index.html').read_text()
     html = re.sub(r'Version \d+\.\d+(?:\.\d+)? ·', f'Version {target} ·', html)
     html = re.sub(r'src="\./face-detector\.js(?:\?v=[0-9.]+)?"', f'src="./face-detector.js?v={target}"', html)
+    html = re.sub(r'src="\./photo-date\.js(?:\?v=[0-9.]+)?"', f'src="./photo-date.js?v={target}"', html)
     (ROOT / 'index.html').write_text(html)
     sw = (ROOT / 'sw.js').read_text()
     sw = re.sub(r"const CACHE='retroscan-v[0-9.]+'", f"const CACHE='retroscan-v{target}'", sw)
     sw = re.sub(r"'\./face-detector\.js(?:\?v=[0-9.]+)?'", f"'./face-detector.js?v={target}'", sw)
+    sw = re.sub(r"'\./photo-date\.js(?:\?v=[0-9.]+)?'", f"'./photo-date.js?v={target}'", sw)
     (ROOT / 'sw.js').write_text(sw)
     model = (ROOT / 'face-detector.js').read_text()
     model = re.sub(r"dataset\.faceDetectorVersion='[0-9.]+'", f"dataset.faceDetectorVersion='{target}'", model)
@@ -42,8 +44,8 @@ if not args.check:
     version = target
 
 checks = {
-    'index.html': [f'Version {version} ·', f'src="./face-detector.js?v={version}"'],
-    'sw.js': [f"const CACHE='retroscan-v{version}'", f"'./face-detector.js?v={version}'", "cache:'reload'"],
+    'index.html': [f'Version {version} ·', f'src="./face-detector.js?v={version}"', f'src="./photo-date.js?v={version}"'],
+    'sw.js': [f"const CACHE='retroscan-v{version}'", f"'./face-detector.js?v={version}'", f"'./photo-date.js?v={version}'", "cache:'reload'"],
     'face-detector.js': [f"dataset.faceDetectorVersion='{version}'"],
     'selftest.html': [f'data-version="{version}"', "dataset.faceDetectorVersion===document.documentElement.dataset.version"],
     'README.md': [f'# RétroScan {version}'],

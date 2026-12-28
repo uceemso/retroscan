@@ -1,4 +1,4 @@
-# RétroScan 0.4.3
+# RétroScan 0.5.0
 
 Application personnelle gratuite de numérisation des tirages photographiques. Traitement intégral dans le navigateur, sans compte, sans service externe et sans serveur de traitement.
 
@@ -24,7 +24,7 @@ Application personnelle gratuite de numérisation des tirages photographiques. T
 
 Aucune photographie n’est envoyée par l’application. Les images sont décodées depuis un fichier local et les résultats sont créés dans des canvas puis proposés via des URL `blob:` ou la feuille de partage du système. Aucun formulaire d’envoi, API distante, outil de suivi, police distante ou bibliothèque chargée à distance n’est utilisé.
 
-Une politique de sécurité bloque les connexions réseau depuis la page (`connect-src 'none'`) ainsi que les soumissions de formulaire. Le service worker télécharge et conserve uniquement les huit ressources statiques nécessaires à l’application. Il ne stocke aucune photo. Seuls les réglages couleur peuvent être conservés dans le stockage local, sur demande.
+Une politique de sécurité bloque les connexions réseau depuis la page (`connect-src 'none'`) ainsi que les soumissions de formulaire. Le service worker télécharge et conserve uniquement les neuf ressources statiques nécessaires à l’application. Il ne stocke aucune photo. Seuls les réglages couleur peuvent être conservés dans le stockage local, sur demande.
 
 GitHub reçoit les requêtes habituelles de chargement du site, sans les images choisies. Si l’utilisateur choisit une destination dans la feuille de partage iOS, ce partage est sous son contrôle. La synchronisation iCloud des Photos ou Fichiers relève également des réglages de l’iPhone.
 
@@ -44,7 +44,7 @@ Tests réussis dans Chrome cloud sur la version déployée :
 - Export PNG plein cadre de 4032 × 3024 pixels, soit 12,2 Mpx.
 - Rotation à 90°, dimensions portrait et orientation des couleurs.
 - Les fichiers sources restent inchangés.
-- Absence de ressource externe pendant le traitement, présence de la politique réseau et cache contenant uniquement les huit ressources de l’application.
+- Absence de ressource externe pendant le traitement, présence de la politique réseau et cache contenant uniquement les neuf ressources de l’application.
 - Aucune erreur JavaScript.
 
 Le navigateur cloud n’expose pas WebGL : les exports ont exercé le mode de secours CPU. Le rendu GPU, la caméra, l’installation et la feuille de partage sur un iPhone réel restent à vérifier sur l’appareil.
@@ -59,7 +59,7 @@ La détection combine le contraste du fond et la recherche de quatre bords droit
 
 La sortie est calculée selon les dimensions des côtés du recadrage. Les capacités GPU et mémoire du navigateur peuvent limiter les grandes images. En cas d’échec, sélectionner explicitement 12 Mpx ou 16 Mpx. Le mode de secours CPU limite sa surface de travail à environ 16 Mpx et peut refuser un recadrage nécessitant un agrandissement artificiel.
 
-Les exports recadrés ne conservent pas les métadonnées EXIF originales ni les dates historiques. Conserver les originaux séparément. Les réglages couleur sont des ajustements RVB, sans calibration colorimétrique personnalisée.
+Les exports recadrés ne conservent pas les métadonnées EXIF de la source. Une date historique peut être renseignée dans l’application et inscrite dans le fichier exporté. Conserver les originaux séparément. Les réglages couleur sont des ajustements RVB, sans calibration colorimétrique personnalisée.
 
 ## Publication
 
@@ -108,3 +108,15 @@ Le bouton fixe est conservé, le bouton d’enregistrement en double et le lien 
 La confirmation de l’orientation sur plusieurs tailles et l’interface à un seul bouton sont conservées. Le détecteur utilise désormais une URL versionnée ; la préparation du cache demande une revalidation des ressources statiques. Les tests vérifient la version réellement chargée et l’absence des doublons d’enregistrement.
 
 Les boutons « Préparer le fichier » et « Original » sont également supprimés dans la version 0.4.3. La préparation reste automatique et le bouton fixe permet de relancer une préparation si nécessaire.
+
+## Version 0.5.0 : date historique et dictée au clavier
+
+Le champ facultatif « Date de la photo » accepte notamment « premier mai 1988 », « le 1er mai 1988 », « premier mai mille neuf cent quatre-vingt-huit », « 01/05/1988 » et « 1988-05-01 ». Les dates impossibles et les années ambiguës à deux chiffres sont refusées. La date reconnue s’affiche avant l’export. La case de conservation de la date vaut pour les prochains imports de la session ; elle n’est pas cochée par défaut.
+
+Sur iPhone, toucher le champ puis le micro du clavier pour dicter. RétroScan n’ouvre pas le microphone et n’appelle aucun service de transcription. La dictée et ses réglages de confidentialité relèvent d’iOS. Le texte dicté est ensuite interprété localement.
+
+La date est inscrite dans DateTimeOriginal, DateTimeDigitized et DateTime des fichiers JPEG, ainsi que dans le bloc standard eXIf des PNG. Comme seule la date est connue, l’heure est fixée à 12 h sans fuseau horaire inventé, ce que le champ indique. Les pixels ne sont pas réencodés lors de l’ajout de métadonnées. Le nom du fichier contient également la date ISO. Une date vide n’ajoute pas de métadonnées historiques. Une date invalide bloque l’export pour éviter d’enregistrer un ancien fichier.
+
+La reprise de cette date dans Photos dépend d’iOS et du chemin d’import. Vérifier les informations de la photo après enregistrement ; aucun test sur un iPhone réel n’est revendiqué. RétroScan ne peut pas modifier la date d’une image déjà présente dans la photothèque. Le fichier source reste inchangé.
+
+Validation : `node photo-date.test.cjs`, décodage indépendant JPEG/PNG et lecture des métadonnées avec Pillow, puis tests de l’application via selftest.html.

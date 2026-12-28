@@ -220,4 +220,4 @@ return Object.freeze({detectOrientation,chooseOrientation,confirmOrientations,ro
 })();
 
 
-if(typeof document!=='undefined')document.documentElement.dataset.faceDetectorVersion='0.4.3';
+if(typeof document!=='undefined')document.documentElement.dataset.faceDetectorVersion='0.5.0';
