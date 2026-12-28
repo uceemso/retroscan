@@ -1,8 +1,8 @@
 'use strict';
-const CACHE='retroscan-v4.2';
-const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./face-detector.js','./THIRD_PARTY_NOTICES.txt'];
+const CACHE='retroscan-v0.4.3';
+const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./face-detector.js?v=0.4.3','./THIRD_PARTY_NOTICES.txt'];
 self.addEventListener('install',event=>event.waitUntil(
-  caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())
+  caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting())
 ));
 self.addEventListener('activate',event=>event.waitUntil(
   caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('retroscan-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())
@@ -20,4 +20,5 @@ self.addEventListener('fetch',event=>{
     }
   }));
 });
+
 

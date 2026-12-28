@@ -1,4 +1,4 @@
-# RétroScan 0.4.2
+# RétroScan 0.4.3
 
 Application personnelle gratuite de numérisation des tirages photographiques. Traitement intégral dans le navigateur, sans compte, sans service externe et sans serveur de traitement.
 
@@ -17,8 +17,8 @@ Application personnelle gratuite de numérisation des tirages photographiques. T
 - Prendre une photo ou importer depuis Photos. La résolution réellement reçue est affichée.
 - Vérifier les quatre coins détectés et les déplacer si nécessaire. Choisir le format du tirage ou laisser Automatique.
 - Appuyer sur « Valider le cadre », puis ajuster les couleurs si nécessaire. Les réglages sont neutres par défaut.
-- Choisir une résolution et le format JPEG 98 % ou PNG. Appuyer sur « Préparer le fichier », puis sur « Enregistrer dans Photos… » et « Enregistrer l’image » si iOS le propose. Le bouton fixe en bas de l’écran est l’unique bouton d’enregistrement.
-- « Original » prépare le fichier source sans réencodage.
+- Choisir une résolution et le format JPEG 98 % ou PNG. Le fichier se prépare automatiquement. Appuyer sur le bouton fixe « Enregistrer dans Photos… », puis sur « Enregistrer l’image » si iOS le propose. Sur les navigateurs sans partage de fichiers, ce même bouton télécharge l’image.
+- Le fichier source reste inchangé dans les Photos ou Fichiers de l’appareil.
 
 ## Confidentialité
 
@@ -43,7 +43,7 @@ Tests réussis dans Chrome cloud sur la version déployée :
 - Export JPEG redressé de 3348 × 2350 pixels, soit 7,9 Mpx.
 - Export PNG plein cadre de 4032 × 3024 pixels, soit 12,2 Mpx.
 - Rotation à 90°, dimensions portrait et orientation des couleurs.
-- Original sans réencodage.
+- Les fichiers sources restent inchangés.
 - Absence de ressource externe pendant le traitement, présence de la politique réseau et cache contenant uniquement les huit ressources de l’application.
 - Aucune erreur JavaScript.
 
@@ -89,3 +89,22 @@ Tests : `node orientation.test.cjs` vérifie les quatre rotations, les cas confi
 
 La recherche balaie plus finement les positions de visage et exige une confirmation dans deux tailles d’analyse distinctes avant de tourner l’image. Les seuils de score restent inchangés. Un désaccord entre les tailles conserve l’orientation actuelle. Une troisième taille est essayée si nécessaire.
 
+
+
+## Versions et travail en parallèle
+
+`VERSION` est la référence unique du numéro de publication. Les versions suivent MAJOR.MINOR.PATCH : une nouvelle fonctionnalité change MINOR, une correction change PATCH. Ne jamais republier un même numéro avec un contenu différent.
+
+Avant une modification, récupérer le dernier `main` et préserver les changements des autres sessions. Avant publication, vérifier à nouveau que `main` n’a pas avancé ; sinon réintégrer les nouveautés avant de publier.
+
+Utiliser `python3 release.py 0.4.3` pour une version explicite ou `python3 release.py` pour le prochain correctif. Ce script synchronise le numéro affiché, l’URL du détecteur, le cache hors ligne, les tests et le titre de ce document. `python3 release.py --check` contrôle leur cohérence.
+
+## Version 0.4.2 : un seul enregistrement
+
+Le bouton fixe est conservé, le bouton d’enregistrement en double et le lien de téléchargement sont supprimés. Sur les navigateurs sans partage de fichiers, le bouton fixe déclenche lui-même le téléchargement.
+
+## Version 0.4.3 : actualisation du détecteur
+
+La confirmation de l’orientation sur plusieurs tailles et l’interface à un seul bouton sont conservées. Le détecteur utilise désormais une URL versionnée ; la préparation du cache demande une revalidation des ressources statiques. Les tests vérifient la version réellement chargée et l’absence des doublons d’enregistrement.
+
+Les boutons « Préparer le fichier » et « Original » sont également supprimés dans la version 0.4.3. La préparation reste automatique et le bouton fixe permet de relancer une préparation si nécessaire.

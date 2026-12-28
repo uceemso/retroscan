@@ -218,3 +218,6 @@ async function detectOrientation(source,cancelled=()=>false){
 return Object.freeze({detectOrientation,chooseOrientation,confirmOrientations,rotateGray,detectGray});
 
 })();
+
+
+if(typeof document!=='undefined')document.documentElement.dataset.faceDetectorVersion='0.4.3';
