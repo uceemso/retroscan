@@ -1,4 +1,4 @@
-# RétroScan 0.7.0
+# RétroScan 0.8.0
 
 Application personnelle gratuite de numérisation des tirages photographiques. Traitement intégral dans le navigateur, sans compte, sans service externe et sans serveur de traitement.
 
@@ -13,18 +13,20 @@ Application personnelle gratuite de numérisation des tirages photographiques. T
 
 ## Utilisation
 
-- Poser le tirage sur un fond mat uniforme qui contraste avec ses bords. Garder une marge autour.
-- Prendre une photo ou importer depuis Photos. La résolution réellement reçue est affichée.
-- Vérifier les quatre coins détectés et les déplacer si nécessaire. Choisir le format du tirage ou laisser Automatique.
-- Appuyer sur « Valider le cadre », puis ajuster les couleurs si nécessaire. Les réglages sont neutres par défaut.
-- Choisir une résolution et le format JPEG 98 % ou PNG. Le fichier se prépare automatiquement. Appuyer sur le bouton fixe « Enregistrer dans Photos… », puis sur « Enregistrer l’image » si iOS le propose. Sur les navigateurs sans partage de fichiers, ce même bouton télécharge l’image.
-- Le fichier source reste inchangé dans les Photos ou Fichiers de l’appareil.
+- Toucher « Importer des photos », puis sélectionner une ou plusieurs images dans Photos.
+- Toutes les images apparaissent immédiatement dans la galerie. Elles sont traitées une par une : recadrage avec correction de perspective, orientation selon les visages puis JPEG 98 % à la résolution du recadrage. Aucun réglage de luminosité, contraste, saturation, ratio ou date mémorisé n’est appliqué.
+- Il n’y a pas d’étape de validation. Les images prêtes sont sélectionnées automatiquement. « Tout sélectionner » et les cases permettent de choisir un lot.
+- Toucher le bouton fixe « Enregistrer N photos dans Photos… », puis « Enregistrer les images » dans la feuille iOS. L’application ne peut ni choisir cette action iOS à ta place, ni confirmer que Photos a enregistré les fichiers. Si le navigateur refuse un gros lot, sélectionner moins d’images.
+- Les dimensions exactes du résultat sont visibles sous chaque miniature. Les fichiers haute résolution sont distincts des miniatures.
+- Si les contours ne sont pas trouvés, le cadre complet est conservé. Si le sens est incertain, l’orientation est conservée et signalée. « Tourner ↻ » permet une correction facultative. Une erreur sur une image ne bloque pas les suivantes.
+- « Ajouter des photos » conserve les images déjà présentes. « Retirer » enlève une image de la galerie de cette session sans modifier l’original.
+- La galerie reste en mémoire pendant la session. Enregistrer avant de fermer ou recharger la page. Les originaux restent inchangés dans Photos.
 
 ## Confidentialité
 
 Aucune photographie n’est envoyée par l’application. Les images sont décodées depuis un fichier local et les résultats sont créés dans des canvas puis proposés via des URL `blob:` ou la feuille de partage du système. Aucun formulaire d’envoi, API distante, outil de suivi, police distante ou bibliothèque chargée à distance n’est utilisé.
 
-Une politique de sécurité bloque les connexions réseau depuis la page (`connect-src 'none'`) ainsi que les soumissions de formulaire. Le service worker télécharge et conserve uniquement les dix ressources statiques nécessaires à l’application. Il ne stocke aucune photo. Seuls les réglages couleur peuvent être conservés dans le stockage local, sur demande.
+Une politique de sécurité bloque les connexions réseau depuis la page (`connect-src 'none'`) ainsi que les soumissions de formulaire. Le service worker télécharge et conserve uniquement les onze ressources statiques nécessaires à l’application. Il ne stocke aucune photo. Seuls les réglages couleur peuvent être conservés dans le stockage local, sur demande.
 
 GitHub reçoit les requêtes habituelles de chargement du site, sans les images choisies. Si l’utilisateur choisit une destination dans la feuille de partage iOS, ce partage est sous son contrôle. La synchronisation iCloud des Photos ou Fichiers relève également des réglages de l’iPhone.
 
@@ -44,7 +46,7 @@ Tests réussis dans Chrome cloud sur la version déployée :
 - Export PNG plein cadre de 4032 × 3024 pixels, soit 12,2 Mpx.
 - Rotation à 90°, dimensions portrait et orientation des couleurs.
 - Les fichiers sources restent inchangés.
-- Absence de ressource externe pendant le traitement, présence de la politique réseau et cache contenant uniquement les dix ressources de l’application.
+- Absence de ressource externe pendant le traitement, présence de la politique réseau et cache contenant uniquement les onze ressources de l’application.
 - Aucune erreur JavaScript.
 
 Le navigateur cloud n’expose pas WebGL : les exports ont exercé le mode de secours CPU. Le rendu GPU, la caméra, l’installation et la feuille de partage sur un iPhone réel restent à vérifier sur l’appareil.
@@ -136,3 +138,9 @@ Le bouton classique reste inchangé. Ouvrir « Caméra avec choix de résolution
 Le maximum annoncé, la photo demandée, la photo réellement décodée et l’aperçu vidéo sont affichés séparément. Si Safari ne communique pas les capacités, une prise avec ses réglages par défaut reste possible. Aucun instantané vidéo ni agrandissement artificiel ne remplace une photo. Les refus et différences de résolution sont signalés. La caméra s’arrête après la prise, à la fermeture du panneau et lorsque la page passe en arrière-plan.
 
 Les blocs « Photo reçue » et « Fichier enregistré » montrent les Mpx en grand, ainsi que les dimensions exactes. Le recadrage peut réduire le nombre de pixels du résultat. L’accès aux 48 Mpx et le traitement photographique effectif doivent être vérifiés sur l’iPhone réel, ils ne sont pas garantis par la présence de l’API.
+
+## Version 0.8.0 : galerie automatique
+
+L’import multiple est le parcours principal. La prise de vue classique et la caméra expérimentale alimentent aussi cette galerie. Le traitement ne réutilise pas l’état de l’ancien éditeur : chaque image a ses propres dimensions, coins et orientation. Les rendus GPU utilisent des réglages couleur neutres ; le secours CPU applique seulement la transformation géométrique. Aucun agrandissement artificiel ni réduction silencieuse en cas de manque de mémoire. Les images dépassant les capacités graphiques sont signalées individuellement. Les miniatures sont limitées à 420 pixels ; les fichiers à enregistrer gardent les dimensions calculées du recadrage. Le navigateur traite séquentiellement les images pour limiter les surfaces graphiques simultanées. Les images en mémoire ne sont pas ajoutées au cache hors ligne.
+
+Validation : `node gallery.test.cjs`, tests existants et `selftest.html` (lot synthétique, couleurs neutres malgré les anciens réglages, absence de validation, sélection et erreur isolée). Le partage de plusieurs fichiers dans Photos reste à vérifier sur l’iPhone réel.

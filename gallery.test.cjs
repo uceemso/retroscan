@@ -1,0 +1,16 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+class Element{constructor(){this.children=[];this.dataset={};this.hidden=false;this.classList={toggle(){},add(){},remove(){}}}append(...children){this.children.push(...children)}setAttribute(k,v){this[k]=v}scrollIntoView(){}remove(){this.removed=true}}
+const elements=new Map(),get=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id)};
+let created=0,revoked=[],shared=null,rejectShare=null,canShare=true,active=0,maximum=0,processed=[];
+const scope={console,setTimeout,File,URL:{createObjectURL:()=>`blob:${++created}`,revokeObjectURL:url=>revoked.push(url)},navigator:{canShare:()=>canShare,share:args=>{shared=args;return rejectShare?Promise.reject(rejectShare):Promise.resolve()}},document:{getElementById:get,createElement:()=>new Element(),body:new Element()}};
+vm.createContext(scope);vm.runInContext(fs.readFileSync(__dirname+'/gallery.js','utf8')+';this.api=RetroGallery',scope);
+(async()=>{let entered=0;const api=scope.api.mount({onEnter:()=>entered++,process:async file=>{active++;maximum=Math.max(maximum,active);processed.push(file.name);await new Promise(r=>setTimeout(r,5));active--;if(file.name==='bad')throw Error('Unreadable image');return {blob:new Blob(['pixels']),thumbnail:new Blob(['thumb']),width:1200,height:800,cropped:true,oriented:true}}});
+const file=name=>new File(['original'],name,{type:'image/jpeg'});
+const first=api.add([file('one.jpg'),file('bad')]);const second=api.add([file('two.jpg')]);assert.equal(get('galleryGrid').children.length,3,'all cards appear synchronously');assert.equal(get('continueBtn').disabled,true);
+const [a,b]=await first;const [c]=await second;assert.equal(maximum,1,'sequential processing even when added concurrently');assert.equal(entered,2);assert.equal(a.state,'ready');assert.equal(b.state,'error');assert.equal(c.state,'ready');assert.deepEqual(processed,['one.jpg','bad','two.jpg']);assert.equal(scope.api.selection([a,b,c]).length,2);assert(get('continueBtn').textContent.includes('2 photos'));assert.equal(get('continueBtn').disabled,false);
+await api.save();assert.equal(shared.files.length,2,'only ready selected files shared');assert.notEqual(shared.files[0].name,shared.files[1].name);assert(get('galleryMessage').textContent.includes('Vérifie dans Photos'));
+get('selectGallery').onclick();assert.equal(a.selected,false);assert.equal(c.selected,false);assert.equal(get('continueBtn').disabled,true);get('selectGallery').onclick();assert(a.selected&&c.selected);
+rejectShare={name:'AbortError'};await api.save();assert(get('galleryMessage').textContent.includes('annulé'));assert(a.selected&&c.selected);assert.equal(get('continueBtn').disabled,false);
+canShare=false;shared=null;await api.save();assert.equal(shared,null);assert(get('galleryMessage').textContent.includes('moins de photos'));assert(a.selected&&c.selected);
+a.remove.onclick();assert.equal(revoked.length,1);assert.equal(a.file,null);assert.equal(scope.api.selection([b,c]).length,1);assert.equal(api.hasItems(),true);
+console.log('PASS: immediate cards, serial queue, concurrent additions, isolated failures, unique output files, selection, grouped share, cancellation, rejected batch and URL cleanup');})().catch(error=>{console.error(error);process.exit(1)});
