@@ -1,4 +1,4 @@
-# RétroScan 0.5.0
+# RétroScan 0.6.0
 
 Application personnelle gratuite de numérisation des tirages photographiques. Traitement intégral dans le navigateur, sans compte, sans service externe et sans serveur de traitement.
 
@@ -120,3 +120,11 @@ La date est inscrite dans DateTimeOriginal, DateTimeDigitized et DateTime des fi
 La reprise de cette date dans Photos dépend d’iOS et du chemin d’import. Vérifier les informations de la photo après enregistrement ; aucun test sur un iPhone réel n’est revendiqué. RétroScan ne peut pas modifier la date d’une image déjà présente dans la photothèque. Le fichier source reste inchangé.
 
 Validation : `node photo-date.test.cjs`, décodage indépendant JPEG/PNG et lecture des métadonnées avec Pillow, puis tests de l’application via selftest.html.
+
+## Version 0.6.0 : dates en français et en anglais
+
+La saisie et la dictée acceptent les mois français et anglais, avec ou sans accents, leurs abréviations, les ordinaux et les nombres en toutes lettres. Exemples : `1 May 1988`, `May 1st, 1988`, `the first of May nineteen eighty-eight`, `1Mai1988`, `1 05 1988`, `01/05/1988`, `1988-05-01` et `19880501`.
+
+Les dates chiffrées ambiguës restent en ordre jour/mois/année, indépendamment de la langue du clavier : `05/01/1988` donne le 5 janvier 1988. Cette convention est affichée près du champ, et la date reconnue est affichée en français avant export. L’ordre américain est accepté lorsqu’il n’est pas ambigu, par exemple `12/31/1988`. Pour un mois en premier sans ambiguïté, utiliser un mois écrit (`May 1, 1988`). Aucune année sur deux chiffres n’est devinée.
+
+La métadonnée exportée, le fonctionnement hors ligne, l’absence d’envoi de photos et l’unique bouton fixe restent identiques. Les tests couvrent les captures utilisateur (`1 May 1988`, `1Mai 1988`, `1 05 1988`), les deux langues, les formats numériques et les refus d’entrées invalides.
