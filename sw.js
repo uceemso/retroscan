@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='retroscan-v0.6.0';
-const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./face-detector.js?v=0.6.0','./photo-date.js?v=0.6.0','./THIRD_PARTY_NOTICES.txt'];
+const CACHE='retroscan-v0.7.0';
+const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./face-detector.js?v=0.7.0','./photo-date.js?v=0.7.0','./camera.js?v=0.7.0','./THIRD_PARTY_NOTICES.txt'];
 self.addEventListener('install',event=>event.waitUntil(
   caches.open(CACHE).then(cache=>cache.addAll(ASSETS.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting())
 ));

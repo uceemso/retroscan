@@ -1,4 +1,4 @@
-# RétroScan 0.6.0
+# RétroScan 0.7.0
 
 Application personnelle gratuite de numérisation des tirages photographiques. Traitement intégral dans le navigateur, sans compte, sans service externe et sans serveur de traitement.
 
@@ -24,7 +24,7 @@ Application personnelle gratuite de numérisation des tirages photographiques. T
 
 Aucune photographie n’est envoyée par l’application. Les images sont décodées depuis un fichier local et les résultats sont créés dans des canvas puis proposés via des URL `blob:` ou la feuille de partage du système. Aucun formulaire d’envoi, API distante, outil de suivi, police distante ou bibliothèque chargée à distance n’est utilisé.
 
-Une politique de sécurité bloque les connexions réseau depuis la page (`connect-src 'none'`) ainsi que les soumissions de formulaire. Le service worker télécharge et conserve uniquement les neuf ressources statiques nécessaires à l’application. Il ne stocke aucune photo. Seuls les réglages couleur peuvent être conservés dans le stockage local, sur demande.
+Une politique de sécurité bloque les connexions réseau depuis la page (`connect-src 'none'`) ainsi que les soumissions de formulaire. Le service worker télécharge et conserve uniquement les dix ressources statiques nécessaires à l’application. Il ne stocke aucune photo. Seuls les réglages couleur peuvent être conservés dans le stockage local, sur demande.
 
 GitHub reçoit les requêtes habituelles de chargement du site, sans les images choisies. Si l’utilisateur choisit une destination dans la feuille de partage iOS, ce partage est sous son contrôle. La synchronisation iCloud des Photos ou Fichiers relève également des réglages de l’iPhone.
 
@@ -44,7 +44,7 @@ Tests réussis dans Chrome cloud sur la version déployée :
 - Export PNG plein cadre de 4032 × 3024 pixels, soit 12,2 Mpx.
 - Rotation à 90°, dimensions portrait et orientation des couleurs.
 - Les fichiers sources restent inchangés.
-- Absence de ressource externe pendant le traitement, présence de la politique réseau et cache contenant uniquement les neuf ressources de l’application.
+- Absence de ressource externe pendant le traitement, présence de la politique réseau et cache contenant uniquement les dix ressources de l’application.
 - Aucune erreur JavaScript.
 
 Le navigateur cloud n’expose pas WebGL : les exports ont exercé le mode de secours CPU. Le rendu GPU, la caméra, l’installation et la feuille de partage sur un iPhone réel restent à vérifier sur l’appareil.
@@ -128,3 +128,11 @@ La saisie et la dictée acceptent les mois français et anglais, avec ou sans ac
 Les dates chiffrées ambiguës restent en ordre jour/mois/année, indépendamment de la langue du clavier : `05/01/1988` donne le 5 janvier 1988. Cette convention est affichée près du champ, et la date reconnue est affichée en français avant export. L’ordre américain est accepté lorsqu’il n’est pas ambigu, par exemple `12/31/1988`. Pour un mois en premier sans ambiguïté, utiliser un mois écrit (`May 1, 1988`). Aucune année sur deux chiffres n’est devinée.
 
 La métadonnée exportée, le fonctionnement hors ligne, l’absence d’envoi de photos et l’unique bouton fixe restent identiques. Les tests couvrent les captures utilisateur (`1 May 1988`, `1Mai 1988`, `1 05 1988`), les deux langues, les formats numériques et les refus d’entrées invalides.
+
+## Caméra expérimentale avec choix de résolution
+
+Le bouton classique reste inchangé. Ouvrir « Caméra avec choix de résolution · Essai », puis autoriser la caméra. Le mode utilise `getUserMedia`, `ImageCapture.getPhotoCapabilities()` et `ImageCapture.takePhoto()` pour demander les dimensions photo annoncées par le navigateur. Les choix 12, 24 et 48 Mpx sont proposés lorsque les plages annoncées les incluent. Ces plages ne garantissent pas chaque combinaison de dimensions.
+
+Le maximum annoncé, la photo demandée, la photo réellement décodée et l’aperçu vidéo sont affichés séparément. Si Safari ne communique pas les capacités, une prise avec ses réglages par défaut reste possible. Aucun instantané vidéo ni agrandissement artificiel ne remplace une photo. Les refus et différences de résolution sont signalés. La caméra s’arrête après la prise, à la fermeture du panneau et lorsque la page passe en arrière-plan.
+
+Les blocs « Photo reçue » et « Fichier enregistré » montrent les Mpx en grand, ainsi que les dimensions exactes. Le recadrage peut réduire le nombre de pixels du résultat. L’accès aux 48 Mpx et le traitement photographique effectif doivent être vérifiés sur l’iPhone réel, ils ne sont pas garantis par la présence de l’API.
